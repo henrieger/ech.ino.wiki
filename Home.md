@@ -10,7 +10,7 @@ As to avoid the researchers of the lab having to be present monitoring the tanks
 
 ## What does `Ech.ino` mean?
 
-`Ech.ino` reads as "ekino" and stands for the prefix of *Echinodermata* (which means something like "spiny skin"), the phylum that includes the class *Ophiuroidea*, which contains the animals being observed in this experiment. Also, the extension `.ino` is the default for Arduino source-code files. In turn, `Ech.ino` looks to aggregate both the paleontological and biological aspect of experiment by referencing the animals as well as the technological part of automating the measurements using Arduinos.
+`Ech.ino` reads as "ekino" and stands for the prefix of *Echinodermata* (which means something like "spiny skin"), the phylum that includes the class *Ophiuroidea*, which contains the animals being observed in this experiment. Also, the extension `.ino` is the default for Arduino source-code files. In turn, `Ech.ino` looks to aggregate both the paleontological and biological aspect of the experiment by referencing these animals as well as the technological part of automating the measurements using Arduinos.
 
 Yes, suggestions of better names are accepted.
 
