@@ -1,4 +1,4 @@
-Welcome to `Ech.ino`'s wiki, the LABPALEO-UFPR automation project!
+Welcome to `Ech.ino`'s wiki, the [LABPALEO-UFPR](http://www.labpaleo.ufpr.br/) automation project!
 
 Here you can find all the documentation of the project, since its theoretical elaboration, going through the Arduino code, server and database modeling.
 
