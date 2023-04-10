@@ -1,1 +1,1 @@
-`Ech.ino` is a project of [LABPALEO-UFPR](http://www.labpaleo.ufpr.br/). &copy Henrique Rieger 2023.
+`Ech.ino` is a project of [LABPALEO-UFPR](http://www.labpaleo.ufpr.br/). © Henrique Rieger 2023.
