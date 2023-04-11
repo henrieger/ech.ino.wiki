@@ -1,4 +1,4 @@
-> All files mentioned in this page can be found in the `server` directory.
+> All files mentioned in this page can be found in the `server` directory. For more information, refer to the [Directory Structure](Directory-Structure) page.
 
 The intent of the server in `Ech.ino` is to be the connection point between the multiple Arduinos and the database where the information shoud be storaged. As such, it has two main "modules", though they are not divided like this in the source-code: the communicating part that uses a small custom protocol, and a database management part. But before we look into these modules, let's take a look at how the main file, `server.py`, is structured.
 
