@@ -21,7 +21,7 @@ The Project Wiki will be divided in these topics:
 - [Installing and Deploying]()
 - [Setup of sensors]()
 - [Documentation of Arduino code]()
-- [Documentation of Server code](./The\ Server)
+- [Documentation of Server code](The-Server)
 - [Modelling of the database]()
 
 The project is open-source and can be used by anyone acording to the [MIT License](https://github.com/henrieger/ech.ino/blob/main/LICENSE). You can also contribute, suggesting changes to the structure and content of the project, as well as to this wiki.
