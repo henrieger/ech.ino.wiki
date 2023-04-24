@@ -1,6 +1,6 @@
 > All files mentioned in this page can be found in the [`arduino`](../blob/main/arduino) directory. For more information, refer to the [Directory Structure](Directory-Structure) page.
 
-The Arduinos used in `Ech.ino` are intended as an interface between the sensors designated to the tanks and the machine host to the server (and possibly, the database, though it can be hosted in another machine). As such, two main interfaces are defined for this purpose: a `comms` library and a `sensors` library. But before diving into their implementation, it is important to take a look at the directory structure of the `arduino` directory.
+The Arduinos used in `Ech.ino` are intended as an interface between the sensors designated to the tanks and the machine hosting the server (and possibly, the database, though it can be hosted in another machine). As such, two main interfaces are defined for this purpose: a `comms` library and a `sensors` library. But before diving into their implementation, it is important to take a look at the directory structure of the `arduino` directory.
 
 The code for the Arduinos is separated in two categories: the libraries and the project specific directories. The libraries, as per standard for an Arduino project, are located in the `src` folder. The other directories are simply isolated projects. However, as technically `src` should be *inside* the project, but all share the same libraries, each project has a symbolic link to the root `src` directory.
 
@@ -16,8 +16,8 @@ Below, you can see a representation of the `arduino` directory tree.
 |    |    |    ├── comms.h
 |    |    |    ├── other .cpp and .h files
 |    |    ├── sensors
-|    |    |    ├── sensors.cpp
-|    |    |    ├── sensors.h
+|    |    |    ├── sensor.cpp
+|    |    |    ├── sensor.h
 |    |    |    ├── other .cpp and .h files
 |    ├── tank1
 |    |    ├── src ──> ../src
@@ -30,7 +30,7 @@ Below, you can see a representation of the `arduino` directory tree.
 
 ## The `sensors` library
 
-This library mainly defines a `Sensor` superclass, that is used as a basic interface for the sensors connected to the board. As such, the processes of operating a sensor is standardized in a way to agilize the addition of new sensor types to the project. For a list of the sensors available, as well as their interfaces, refer to the [sensors]() page. The basic documentation is below
+This library mainly defines a `Sensor` superclass, that is used as a basic interface for the sensors connected to the board. As such, the processes of operating a sensor is standardized in a way to agilize the addition of new sensor types to the project. For a list of the sensors available, as well as their interfaces, refer to the [sensors]() page. The basic documentation is written below.
 
 ### `Sensor`
 #### `Sensor()`
@@ -89,7 +89,7 @@ void setup()
 }
 ```
 
-#### void setSensorType(sensor_type _type)
+#### `void setSensorType(sensor_type _type)`
 
 **Inputs:**
 - `_type` (*sensor_type*): The sensor's new `sensor_type`.
@@ -154,12 +154,167 @@ void setup()
 
 ### `sensor_type`
 
-An enum with to represent what kind of sensor a `Sensor` object is. Currently, it has the following values:
+An enum with to represent what kind of sensor a `Sensor` object is. As it can be converted to an integer, it facilitates the communication to the server as well. Currently, it supports the following values:
 
 - `WATER`
-- `WATER`
-- `WATER`
-- `WATER`
+- `TEMPERATURE`
+- `LIGHT`
+- `PH`
+- `OXYGEN`
 
 ## The `comms` library
 
+This library mainly offers a `Comms` superclass, in order to provide higher level interface for any low level linking technology. Its behaviour is better described in the [protocol](../The-Communication-Protocol) page. The interface documentation is as follows:
+
+### `Comms`
+
+#### `Comms(int _tank_id)`
+
+**Inputs:**
+- `_tank_id` (*integer*): The tank ID which the board is monitoring.
+
+**Outputs:** A new `Comms()` object.
+
+Creates a new `Comms` object, associating it with the tank ID of the tank being monitored by the Arduino. It does not initalize any internal structures, as this should be done by the `begin` method during `setup`.
+
+**Example:**
+```ino
+# include "src/comms/comms.h"
+
+Comms c(1);
+```
+
+#### `void begin()`
+
+**Inputs:** None.
+
+**Outputs:** None.
+
+Initializes internal structures of the `Comms` object. Should be called inside the `setup` method.
+
+**Example:**
+```ino
+# include "src/comms/comms.h"
+
+Comms c(1);
+
+void setup()
+{
+    c.begin();
+}
+```
+
+#### `byte checkForTrigger()`
+
+**Inputs:** None.
+
+**Outputs:** `1` if there is a signal from the server to trigger measurements in the buffer. `0` otherwise.
+
+Reads from the buffer for a signal to start measuring from the server. Returns true or false for this state.
+
+**Example:**
+```ino
+# include "src/comms/comms.h"
+
+Comms c(1);
+
+void setup()
+{
+    c.begin();
+}
+
+void loop()
+{
+    if (!c.checkForTrigger())
+        delay(1000);
+}
+```
+
+#### `void sendData(uint8_t *measurement, int size)`
+
+**Inputs:**
+- `measurement` (*byte address*): Buffer containing the data to be transmitted to the server. 
+- `size` (*integer*): Size in bytes of the buffer.
+
+**Outputs:** None.
+
+Transmits the contents of the buffer to the server, according to the `Ech.ino` [communication protocol](../The-Communication-Protocol). The buffer must be casted to `uint8_t *`.
+
+**Example:**
+```ino
+# include "src/comms/comms.h"
+
+Comms c(1);
+float measurement = 35.5;
+
+void setup()
+{
+    c.begin();
+    c.sendData((uint8_t *) &measurement, sizeof(float));
+}
+```
+
+#### `int getTankID()`
+
+**Inputs:** None.
+
+**Outputs:** the ID of the tank associated with the board.
+
+**Example:**
+```ino
+# include "src/comms/comms.h"
+
+Comms c(1);
+
+void setup()
+{
+    Serial.begin(9600);
+    c.begin();
+    Serial.println(c.getTankID());
+}
+```
+
+#### `void setTankID(int _tank_id)`
+
+**Inputs:**
+- `_tank_id` (*integer*): The tank ID which the board is monitoring.
+
+**Outputs:** None.
+
+**Example:**
+```ino
+# include "src/comms/comms.h"
+
+Comms c();
+
+void setup()
+{
+    c.begin();
+    c.setTankID(1);
+
+    Serial.begin(9600);
+    Serial.println(c.getTankID());
+}
+```
+
+#### `int *getTankIDAddr()`
+
+**Inputs:** None.
+
+**Outputs:** The address of the tank ID inside the class.
+
+Returns the address of the tank ID inside the class. It is used to be able to easily use this location as a buffer for communications. Shouldn't be used outside of children classes.
+
+**Example:**
+```ino
+# include "src/comms/comms.h"
+
+Comms c(1);
+
+void setup()
+{
+    c.begin();
+    int *tankIDBuffer = c.getTankIDAddr();
+    c.sendData((uint8_t *) tankIDBuffer, sizeof(int));
+}
+```
