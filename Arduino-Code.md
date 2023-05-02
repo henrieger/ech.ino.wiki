@@ -164,7 +164,7 @@ An enum with to represent what kind of sensor a `Sensor` object is. As it can be
 
 ## The `comms` library
 
-This library mainly offers a `Comms` superclass, in order to provide higher level interface for any low level linking technology. Its behaviour is better described in the [protocol](../The-Communication-Protocol) page. The interface documentation is as follows:
+This library mainly offers a `Comms` superclass, in order to provide higher level interface for any low level linking technology. Its behaviour is better described in the [protocol](./The-Communication-Protocol) page. The interface documentation is as follows:
 
 ### `Comms`
 
@@ -238,7 +238,7 @@ void loop()
 
 **Outputs:** None.
 
-Transmits the contents of the buffer to the server, according to the `Ech.ino` [communication protocol](../The-Communication-Protocol). The buffer must be casted to `uint8_t *`.
+Transmits the contents of the buffer to the server, according to the `Ech.ino` [communication protocol](./The-Communication-Protocol). The buffer must be casted to `uint8_t *`.
 
 **Example:**
 ```ino
