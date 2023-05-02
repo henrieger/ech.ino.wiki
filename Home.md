@@ -20,6 +20,7 @@ The Project Wiki will be divided in these topics:
 
 - [Installing and Deploying]()
 - [Setup of sensors]()
+- [Communication protocol](The-Communication-Protocol)
 - [Documentation of Arduino code](Arduino-Code)
 - [Documentation of Server code](The-Server)
 - [Modelling of the database]()
