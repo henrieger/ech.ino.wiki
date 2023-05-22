@@ -37,9 +37,9 @@ This library mainly defines a `Sensor` superclass, that is used as a basic inter
 
 **Inputs:** None (specific sensors may have parameters. Refer to [sensors]() page).
 
-**Outputs:** a new `Sensor` object. For specific applications, the sensor may have a separate `begin` method for when there are internal structures that need initialization inside the `setup` method.
+**Outputs:** a new `Sensor` object.
 
-Creates a new `Sensor` object.
+Creates a new `Sensor` object. For specific applications, the sensor may have a separate `begin` method for when there are internal structures that need initialization inside the `setup` method.
 
 **Example:**
 ```ino
