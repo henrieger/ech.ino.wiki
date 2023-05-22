@@ -288,7 +288,7 @@ void loop()
 
 **Outputs:** None.
 
-Transmits the contents of the buffer to the server, according to the `Ech.ino` [communication protocol](./The-Communication-Protocol). The buffer must be casted to `uint8_t *`. Remember that the protocol is **big-endian**, so use [`reverse`](#reverse) beforehand on any relevant data.
+Transmits the contents of the buffer to the server, according to the `Ech.ino` [communication protocol](./The-Communication-Protocol). The buffer must be casted to `uint8_t *`. Remember that the protocol is **big-endian**, so use [`reverse`](#uint8_t-reverseuint8_t-buffer-int-len) beforehand on any relevant data.
 
 **Example:**
 ```ino
