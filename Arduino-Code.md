@@ -1,6 +1,6 @@
 > All files mentioned in this page can be found in the [`arduino`](../blob/main/arduino) directory. For more information, refer to the [Directory Structure](Directory-Structure) page.
 
-The Arduinos used in `Ech.ino` are intended as an interface between the sensors designated to the tanks and the machine hosting the server (and possibly, the database, though it can be hosted in another machine). As such, two main interfaces are defined for this purpose: a `comms` library and a `sensors` library. But before diving into their implementation, it is important to take a look at the directory structure of the `arduino` directory.
+The Arduinos used in `Ech.ino` are intended as an interface between the sensors designated to the tanks and the machine hosting the server (and possibly, the database, though it can be hosted in another machine). As such, two main libraries are defined for this purpose: `comms` and `sensors`. But before diving into their implementation, it is important to take a look at the structure of the `arduino` directory.
 
 The code for the Arduinos is separated in two categories: the libraries and the project specific directories. The libraries, as per standard for an Arduino project, are located in the `src` folder. The other directories are simply isolated projects. However, as technically `src` should be *inside* the project, but all share the same libraries, each project has a symbolic link to the root `src` directory.
 
@@ -45,27 +45,27 @@ Creates a new `Sensor` object. For specific applications, the sensor may have a 
 ```ino
 # include "src/sensors/sensor.h"
 
-Sensor s();
+Sensor s;
 ```
 
-#### `int readInput()`
+#### `long readInput()`
 
 **Inputs:** None.
 
-**Outputs:** The reading of the sensor, casted to integer.
+**Outputs:** The reading of the sensor, casted to long integer.
 
-Triggers a measurement in the sensor and returns the reading, casted to integer if not originally. For other types, check the specific [sensor implementation]().
+Triggers a measurement in the sensor and returns the reading, casted to a four byte integer if not originally. For other types, check the specific [sensor implementation]().
 
 **Example:**
 ```ino
 # include "src/sensors/sensor.h"
 
-Sensor s();
+Sensor s;
 
 void setup()
 {
     Serial.begin(9600);
-    int measurement = s.readInput();
+    long measurement = s.readInput();
     Serial.println(measurement);
 }
 ```
@@ -80,7 +80,7 @@ void setup()
 ```ino
 # include "src/sensors/sensor.h"
 
-Sensor s();
+Sensor s;
 
 void setup()
 {
@@ -100,7 +100,7 @@ void setup()
 ```ino
 # include "src/sensors/sensor.h"
 
-Sensor s();
+Sensor s;
 
 void setup()
 {
@@ -120,7 +120,7 @@ void setup()
 ```ino
 # include "src/sensors/sensor.h"
 
-Sensor s();
+Sensor s;
 
 void setup()
 {
@@ -142,7 +142,7 @@ void setup()
 ```ino
 # include "src/sensors/sensor.h"
 
-Sensor s();
+Sensor s;
 
 void setup()
 {
@@ -156,15 +156,39 @@ void setup()
 
 An enum with to represent what kind of sensor a `Sensor` object is. As it can be converted to an integer, it facilitates the communication to the server as well. Currently, it supports the following values:
 
-- `WATER`
-- `TEMPERATURE`
-- `LIGHT`
-- `PH`
-- `OXYGEN`
+- `WATER = 0`
+- `TEMPERATURE = 1`
+- `LIGHT = 2`
+- `PH = 3`
+- `OXYGEN = 4`
 
 ## The `comms` library
 
 This library mainly offers a `Comms` superclass, in order to provide higher level interface for any low level linking technology. Its behaviour is better described in the [protocol](./The-Communication-Protocol) page. The interface documentation is as follows:
+
+#### `uint8_t *reverse(uint8_t *buffer, int len)`
+
+**Inputs:**
+- `buffer` *(byte address)*: Pointer to the buffer to be reversed.
+- `len` *(integer)*: Amount of bytes to be reversed.
+
+**Outputs:** The buffer itself.
+
+A helper function not binded to any class, used to reverse the order of byte buffers **in place** (it does not copy data). It returns the buffer itself, so it can be used as any call to the original pointer would. Useful for converting the native little-endian variables of the ATMega328 microcontroller of Arduino Uno to big-endian, as specified by the `Ech.ino` [communication protocol](./The-Communication-Protocol).
+
+**Example:**
+```ino
+int measurement = 8;
+
+void setup()
+{
+    Serial.begin(9600);
+
+    Serial.println(measurement); // Prints '8' (0x0008)
+    reverse((uint8_t *) &measurement, sizeof(int));
+    Serial.println(measurement); // Prints '2048' (0x0800)
+}
+```
 
 ### `Comms`
 
@@ -210,7 +234,7 @@ void setup()
 
 **Outputs:** `1` if there is a signal from the server to trigger measurements in the buffer. `0` otherwise.
 
-Reads from the buffer for a signal to start measuring from the server. Returns true or false for this state.
+Reads from the buffer for a signal to start measuring from the server. Returns `true` or `false` for this state.
 
 **Example:**
 ```ino
@@ -230,15 +254,41 @@ void loop()
 }
 ```
 
-#### `void sendData(uint8_t *measurement, int size)`
+#### `byte checkForDataRequest()`
+
+**Inputs:** None.
+
+**Outputs:** `1` if there is a "data request" signal from the server. `0` otherwise.
+
+Reads from the buffer for a signal to send measurement data to the server. Returns `true` or `false` for this state.
+
+**Example:**
+```ino
+# include "src/comms/comms.h"
+
+Comms c(1);
+
+void setup()
+{
+    c.begin();
+}
+
+void loop()
+{
+    if (!c.checkForDataRequest())
+        delay(1000);
+}
+```
+
+#### `void sendData(uint8_t *buffer, int size)`
 
 **Inputs:**
-- `measurement` (*byte address*): Buffer containing the data to be transmitted to the server. 
+- `buffer` (*byte address*): Buffer containing the data to be transmitted to the server. 
 - `size` (*integer*): Size in bytes of the buffer.
 
 **Outputs:** None.
 
-Transmits the contents of the buffer to the server, according to the `Ech.ino` [communication protocol](./The-Communication-Protocol). The buffer must be casted to `uint8_t *`.
+Transmits the contents of the buffer to the server, according to the `Ech.ino` [communication protocol](./The-Communication-Protocol). The buffer must be casted to `uint8_t *`. Remember that the protocol is **big-endian**, so use [`reverse`](#reverse) beforehand on any relevant data.
 
 **Example:**
 ```ino
@@ -250,6 +300,7 @@ float measurement = 35.5;
 void setup()
 {
     c.begin();
+    reverse((uint8_t *) &measurement, sizeof(float));
     c.sendData((uint8_t *) &measurement, sizeof(float));
 }
 ```
